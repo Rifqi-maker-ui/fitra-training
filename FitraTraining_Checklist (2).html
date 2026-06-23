@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Fitra Training — Daily Closing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --green: #0F6E56; --green-light: #E1F5EE; --green-dark: #085041;
+  --amber: #BA7517; --amber-light: #FAEEDA; --amber-dark: #633806;
+  --red: #A32D2D; --red-light: #FCEBEB;
+  --wa: #25D366; --wa-dark: #1da851;
+  --bg: #F4F6F8; --card: #FFFFFF;
+  --text: #1A1A1A; --text2: #6B7280; --text3: #9CA3AF;
+  --border: #E5E7EB; --border2: #D1D5DB;
+  --radius: 12px; --radius-sm: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1117; --card: #1C1F26;
+    --text: #F3F4F6; --text2: #9CA3AF; --text3: #6B7280;
+    --border: #2D3139; --border2: #374151;
+    --green-light: #0A2E25; --amber-light: #2A1F08; --red-light: #2A1010;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* NAV */
+.nav { background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; height: 52px; position: sticky; top: 0; z-index: 100; }
+.nav-logo { font-size: 15px; font-weight: 600; color: var(--text); margin-right: auto; }
+.nav-logo span { color: var(--green); }
+.tab-btn { height: 52px; padding: 0 13px; border: none; background: transparent; font-size: 13px; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 5px; font-family: inherit; transition: color .15s; }
+.tab-btn.active { color: var(--green); border-bottom-color: var(--green); font-weight: 500; }
+.tab-btn i { font-size: 16px; }
+
+/* VIEWS */
+.view { display: none; padding: 16px; flex: 1; }
+.view.active { display: block; }
+
+/* CARDS */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.section-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+
+/* INPUTS */
+select, input[type="tel"], input[type="text"] {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  font-size: 14px; font-family: inherit; background: var(--bg); color: var(--text); outline: none;
+  transition: border-color .15s;
+}
+select:focus, input:focus { border-color: var(--green); }
+
+/* CHECKLIST */
+.checklist-item { display: flex; align-items: center; gap: 13px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.checklist-item:last-child { border-bottom: none; }
+.check-box { width: 24px; height: 24px; border: 1.5px solid var(--border2); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+.check-box.checked { background: var(--green); border-color: var(--green); }
+.check-box.ac { border-color: var(--amber); }
+.check-box.ac.checked { background: var(--amber); border-color: var(--amber); }
+.check-box i { font-size: 14px; color: #fff; }
+.item-text { flex: 1; font-size: 14px; color: var(--text); }
+.item-text.done { text-decoration: line-through; color: var(--text3); }
+.item-text.ac-text { font-weight: 500; color: var(--amber-dark); }
+.ac-pill { font-size: 10px; background: var(--amber-light); color: var(--amber-dark); padding: 2px 7px; border-radius: 20px; margin-left: 6px; font-weight: 500; }
+
+/* PROGRESS */
+.prog-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin: 10px 0 5px; }
+.prog-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width .3s; }
+.prog-fill.partial { background: var(--amber); }
+
+/* ALERT */
+.alert { background: var(--amber-light); border: 1px solid #EF9F27; border-radius: var(--radius-sm); padding: 11px 13px; font-size: 13px; color: var(--amber-dark); display: flex; gap: 9px; align-items: flex-start; margin-bottom: 10px; }
+.alert i { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-ok { background: var(--green-light); color: var(--green-dark); }
+.badge-warn { background: var(--amber-light); color: var(--amber-dark); }
+.badge-red { background: var(--red-light); color: var(--red); }
+
+/* BUTTONS */
+.btn-submit { width: 100%; padding: 13px; background: var(--green); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; margin-top: 14px; transition: background .15s; }
+.btn-submit:hover { background: var(--green-dark); }
+.btn-submit:disabled { background: var(--border2); color: var(--text3); cursor: not-allowed; }
+.btn-wa { width: 100%; padding: 12px; background: var(--wa); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; margin-top: 10px; transition: background .15s; }
+.btn-wa:hover { background: var(--wa-dark); }
+
+/* STATS */
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 14px; }
+.stat-n { font-size: 24px; font-weight: 600; }
+.stat-l { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* OWNER TABS */
+.owner-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.owner-tab { padding: 6px 14px; border: 1px solid var(--border2); border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; background: transparent; color: var(--text2); font-family: inherit; transition: all .15s; }
+.owner-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+/* LOG */
+.log-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.log-row:last-child { border-bottom: none; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--green-dark); flex-shrink: 0; }
+.log-info { flex: 1; min-width: 0; }
+.log-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.log-meta { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* BARS */
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { font-size: 12px; color: var(--text2); width: 58px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; }
+.bar-val { font-size: 12px; font-weight: 500; width: 34px; text-align: right; }
+
+/* NOTIF */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label { font-size: 13px; font-weight: 500; color: var(--text); }
+.toggle-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.toggle { width: 38px; height: 22px; background: var(--border2); border-radius: 11px; cursor: pointer; position: relative; transition: background .2s; flex-shrink: 0; border: none; }
+.toggle.on { background: var(--green); }
+.toggle::after { content: ''; width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: left .2s; }
+.toggle.on::after { left: 19px; }
+.tpl-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.tpl-tab { padding: 5px 12px; border: 1px solid var(--border2); border-radius: 20px; font-size: 12px; cursor: pointer; background: transparent; color: var(--text2); font-family: inherit; }
+.tpl-tab.active { background: var(--green); color: #fff; border-color: var(--green); font-weight: 500; }
+.wa-chat { background: #e5ddd5; border-radius: var(--radius-sm); padding: 12px; }
+.wa-bubble { background: #d9fdd3; border-radius: 10px 10px 2px 10px; padding: 10px 13px; font-size: 13px; color: #111; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.wa-time { font-size: 10px; color: #999; text-align: right; margin-top: 4px; }
+.notif-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.notif-row:last-child { border-bottom: none; }
+.notif-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+
+/* PHOTO */
+.photo-zone { border: 1.5px dashed var(--border2); border-radius: var(--radius-sm); padding: 20px; text-align: center; cursor: pointer; transition: background .15s; }
+.photo-zone:hover { background: var(--border); }
+.photo-zone i { font-size: 28px; color: var(--text3); }
+.photo-zone p { font-size: 13px; color: var(--text2); margin-top: 6px; }
+.photo-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.photo-grid img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--radius-sm); }
+
+/* COACH NAME INPUT */
+.coach-input-wrap { position: relative; }
+.coach-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: var(--card); border: 1px solid var(--border2); border-radius: var(--radius-sm); z-index: 50; box-shadow: 0 4px 12px rgba(0,0,0,.1); max-height: 180px; overflow-y: auto; }
+.coach-sugg-item { padding: 10px 12px; font-size: 14px; cursor: pointer; color: var(--text); border-bottom: 1px solid var(--border); }
+.coach-sugg-item:last-child { border-bottom: none; }
+.coach-sugg-item:hover { background: var(--green-light); }
+.coach-sugg-del { float: right; color: var(--text3); font-size: 12px; padding: 0 4px; }
+
+/* HEADER ROW */
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.page-title { font-size: 17px; font-weight: 600; color: var(--text); }
+.page-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.chip { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; font-size: 12px; color: var(--text2); }
+input[type="file"] { display: none; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1A1A1A; color: #fff; padding: 11px 18px; border-radius: var(--radius-sm); font-size: 13px; z-index: 999; transition: transform .3s; white-space: nowrap; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav">
+    <span class="nav-logo"><span>Fitra</span> Training</span>
+    <button class="tab-btn active" onclick="sw('coach')" id="tb-coach"><i class="ti ti-clipboard-check"></i> Coach</button>
+    <button class="tab-btn" onclick="sw('owner')" id="tb-owner"><i class="ti ti-chart-bar"></i> Owner</button>
+    <button class="tab-btn" onclick="sw('notif')" id="tb-notif"><i class="ti ti-brand-whatsapp"></i> WA</button>
+  </nav>
+
+  <!-- COACH -->
+  <div class="view active" id="view-coach">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Daily closing</div>
+        <div class="page-sub" id="today-date"></div>
+      </div>
+      <span class="chip" id="time-now"></span>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Coach bertugas</div>
+      <div class="coach-input-wrap">
+        <input type="text" id="coach-input" placeholder="Ketik nama coach..." autocomplete="off"
+          oninput="onCoachInput()" onfocus="onCoachInput()" onblur="hideSugg()" />
+        <div class="coach-suggestions" id="coach-sugg" style="display:none"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">Nama yang pernah dipakai akan muncul otomatis.</div>
+      <div class="prog-bar" style="margin-top:14px"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <div style="font-size:12px;color:var(--text2)" id="prog-text">0 / 7 selesai</div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Checklist penutupan</div>
+      <div id="alert-ac" class="alert" style="display:none">
+        <i class="ti ti-alert-triangle"></i>
+        <div><strong>Perhatian:</strong> AC belum dimatikan. Wajib double-check sebelum submit.</div>
+      </div>
+      <div id="checklist-items"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Foto bukti <span style="color:var(--text3);font-weight:400">(opsional)</span></div>
+      <div class="photo-zone" onclick="document.getElementById('photo-input').click()">
+        <i class="ti ti-camera"></i>
+        <p>Ambil foto kondisi gym setelah closing</p>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" multiple onchange="handlePhoto(this)">
+      <div class="photo-grid" id="photo-preview"></div>
+    </div>
+
+    <button class="btn-submit" id="submit-btn" onclick="submitChecklist()" disabled>
+      <i class="ti ti-send"></i> Submit & kirim notifikasi WA
+    </button>
+    <div style="height:24px"></div>
+  </div>
+
+  <!-- OWNER -->
+  <div class="view" id="view-owner">
+    <div class="page-header">
+      <div class="page-title">Dashboard owner</div>
+      <span class="chip" id="owner-date"></span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-n" id="s-total" style="color:var(--text)">0</div><div class="stat-l">Submission hari ini</div></div>
+      <div class="stat"><div class="stat-n" id="s-ok" style="color:var(--green)">0</div><div class="stat-l">Checklist lengkap</div></div>
+      <div class="stat"><div class="stat-n" id="s-partial" style="color:var(--amber)">0</div><div class="stat-l">Tidak lengkap</div></div>
+      <div class="stat"><div class="stat-n" id="s-ac" style="color:var(--red)">0</div><div class="stat-l">AC terlewat</div></div>
+    </div>
+    <div class="owner-tabs">
+      <button class="owner-tab active" onclick="swOwner('log')" id="ot-log">Riwayat</button>
+      <button class="owner-tab" onclick="swOwner('stats')" id="ot-stats">Statistik</button>
+    </div>
+    <div class="card" id="owner-log">
+      <div class="section-label">Submission hari ini</div>
+      <div id="log-list"></div>
+    </div>
+    <div class="card" id="owner-stats" style="display:none">
+      <div class="section-label">Kepatuhan per coach — Juli</div>
+      <div id="stats-bars"></div>
+    </div>
+  </div>
+
+  <!-- NOTIF WA -->
+  <div class="view" id="view-notif">
+    <div class="page-header">
+      <div class="page-title">Notifikasi WhatsApp</div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Nomor WA penerima notifikasi</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:13px;color:var(--text2);flex-shrink:0">+62</span>
+        <input type="tel" id="owner-phone" placeholder="812-3456-7890" value="812-3456-7890">
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">Notifikasi dikirim ke nomor ini otomatis setiap ada submission.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Kirim notifikasi saat...</div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Checklist lengkap</div><div class="toggle-sub">Semua 7 item selesai & AC dimatikan</div></div>
+        <button class="toggle on" id="tog-ok" onclick="toggleTog('ok')"></button>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Ada item terlewat</div><div class="toggle-sub">Submit tapi tidak semua dicentang</div></div>
+        <button class="toggle on" id="tog-warn" onclick="toggleTog('warn')"></button>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label"><i class="ti ti-snowflake" style="font-size:13px;color:var(--amber)"></i> AC tidak dimatikan</div><div class="toggle-sub">Prioritas tinggi — langsung notif</div></div>
+        <button class="toggle on" id="tog-ac2" onclick="toggleTog('ac2')"></button>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Tidak ada submission jam 22:00</div><div class="toggle-sub">Pengingat jika gym belum closing</div></div>
+        <button class="toggle on" id="tog-late" onclick="toggleTog('late')"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Preview pesan WA</div>
+      <div class="tpl-tabs">
+        <button class="tpl-tab active" onclick="swTpl('ok')" id="tt-ok">Lengkap</button>
+        <button class="tpl-tab" onclick="swTpl('warn')" id="tt-warn">Ada yang terlewat</button>
+        <button class="tpl-tab" onclick="swTpl('late')" id="tt-late">Belum submit</button>
+      </div>
+      <div class="wa-chat">
+        <div class="wa-bubble" id="wa-bubble"></div>
+        <div class="wa-time" id="wa-time"></div>
+      </div>
+      <button class="btn-wa" onclick="testSend()">
+        <i class="ti ti-brand-whatsapp"></i> Kirim tes ke nomor owner
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Log notifikasi terkirim</div>
+      <div id="notif-log"></div>
+    </div>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ITEMS = [
+  {id:0,label:"Merapikan peralatan gym",ac:false},
+  {id:1,label:"Mematikan lampu ruangan",ac:false},
+  {id:2,label:"Mematikan lampu luar dan reklame",ac:false},
+  {id:3,label:"Membersihkan papan tulis",ac:false},
+  {id:4,label:"Mematikan AC",ac:true},
+  {id:5,label:"Mengunci pintu utama",ac:false},
+  {id:6,label:"Membuang sampah (jika sudah penuh)",ac:false},
+];
+
+const MSGS = {
+  ok:(c,t)=>`✅ *Fitra Training — Closing Report*\n\nCoach: *${c}*\nWaktu: ${t}\nStatus: Semua checklist selesai ✔\n\nItem:\n• Peralatan gym ✔\n• Lampu ruangan ✔\n• Lampu luar & reklame ✔\n• Papan tulis ✔\n• AC dimatikan ✔\n• Pintu dikunci ✔\n• Sampah dibuang ✔\n\nGym sudah closing dengan baik. 🏋️`,
+  warn:(c,t)=>`⚠️ *Fitra Training — Perhatian!*\n\nCoach: *${c}*\nWaktu: ${t}\nStatus: Ada item yang BELUM diselesaikan\n\n❌ AC belum dimatikan\n\nMohon segera ditindaklanjuti atau hubungi coach yang bersangkutan.`,
+  late:()=>`🔔 *Fitra Training — Pengingat Closing*\n\nBelum ada submission checklist hari ini hingga pukul 22:00.\n\nPastikan coach yang bertugas sudah melakukan closing sebelum gym ditinggalkan.\n\n_Pesan otomatis dari sistem Fitra Training_`
+};
+
+let checked = {};
+let togs = {ok:true,warn:true,ac2:true,late:true};
+let currentTpl = 'ok';
+
+// LocalStorage helpers
+function loadLS(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch(e) { return def; } }
+function saveLS(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+
+let logs = loadLS('fitra_logs', []);
+let statsData = loadLS('fitra_stats', {});
+let notifLogs = loadLS('fitra_notif_logs', []);
+let coachNames = loadLS('fitra_coaches', []);
+
+// Coach name input logic
+let suggTimeout;
+function getCoachValue() { return document.getElementById('coach-input').value.trim(); }
+
+function onCoachInput() {
+  updateProgress();
+  clearTimeout(suggTimeout);
+  suggTimeout = setTimeout(renderSugg, 80);
+}
+
+function renderSugg() {
+  const val = getCoachValue().toLowerCase();
+  const el = document.getElementById('coach-sugg');
+  const filtered = coachNames.filter(n => n.toLowerCase().includes(val));
+  if (!filtered.length) { el.style.display = 'none'; return; }
+  el.innerHTML = filtered.map(n => `
+    <div class="coach-sugg-item" onmousedown="pickCoach('${n.replace(/'/g,"\\'")}')">
+      ${n}
+      <span class="coach-sugg-del" onmousedown="event.stopPropagation();delCoach('${n.replace(/'/g,"\\'")}')">✕</span>
+    </div>`).join('');
+  el.style.display = 'block';
+}
+
+function pickCoach(name) {
+  document.getElementById('coach-input').value = name;
+  document.getElementById('coach-sugg').style.display = 'none';
+  updateProgress();
+}
+
+function hideSugg() { setTimeout(() => { document.getElementById('coach-sugg').style.display = 'none'; }, 150); }
+
+function delCoach(name) {
+  coachNames = coachNames.filter(n => n !== name);
+  saveLS('fitra_coaches', coachNames);
+  renderSugg();
+}
+
+function saveCoachName(name) {
+  if (!name || coachNames.includes(name)) return;
+  coachNames.unshift(name);
+  if (coachNames.length > 30) coachNames = coachNames.slice(0, 30);
+  saveLS('fitra_coaches', coachNames);
+}
+
+function sw(tab) {
+  ['coach','owner','notif'].forEach(t => {
+    document.getElementById('view-'+t).classList.toggle('active', t===tab);
+    document.getElementById('tb-'+t).classList.toggle('active', t===tab);
+  });
+  if(tab==='owner') { renderOwnerDate(); renderLogs(); renderStats(); updateDashStats(); }
+  if(tab==='notif') { renderBubble(); renderNotifLog(); }
+}
+
+function swOwner(t) {
+  ['log','stats'].forEach(x => {
+    document.getElementById('owner-'+x).style.display = x===t ? 'block' : 'none';
+    document.getElementById('ot-'+x).classList.toggle('active', x===t);
+  });
+}
+
+function swTpl(t) {
+  currentTpl = t;
+  ['ok','warn','late'].forEach(x => document.getElementById('tt-'+x).classList.toggle('active', x===t));
+  renderBubble();
+}
+
+function toggleTog(id) {
+  togs[id] = !togs[id];
+  const el = document.getElementById('tog-'+id);
+  el.classList.toggle('on', togs[id]);
+}
+
+function nowTime() {
+  const n = new Date();
+  return n.getHours().toString().padStart(2,"0")+":"+n.getMinutes().toString().padStart(2,"0");
+}
+
+function init() {
+  const n = new Date();
+  const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const months = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agt","Sep","Okt","Nov","Des"];
+  const ds = days[n.getDay()]+", "+n.getDate()+" "+months[n.getMonth()]+" "+n.getFullYear();
+  document.getElementById('today-date').textContent = ds;
+  document.getElementById('time-now').textContent = nowTime();
+  renderOwnerDate();
+  setInterval(() => {
+    document.getElementById('time-now').textContent = nowTime();
+  }, 30000);
+  renderChecklist(); renderLogs(); renderStats(); updateDashStats(); renderNotifLog(); renderBubble();
+}
+
+function renderOwnerDate() {
+  const n = new Date();
+  const months = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agt","Sep","Okt","Nov","Des"];
+  document.getElementById('owner-date').textContent = n.getDate()+" "+months[n.getMonth()];
+}
+
+function renderChecklist() {
+  document.getElementById('checklist-items').innerHTML = ITEMS.map(item => `
+    <div class="checklist-item">
+      <div class="check-box${item.ac?' ac':''}${checked[item.id]?' checked':''}" onclick="toggle(${item.id})" role="checkbox" aria-checked="${!!checked[item.id]}" aria-label="${item.label}">
+        ${checked[item.id]?'<i class="ti ti-check"></i>':''}
+      </div>
+      <span class="item-text${item.ac?' ac-text':''}${checked[item.id]?' done':''}">${item.label}${item.ac?'<span class="ac-pill">Double-check</span>':''}</span>
+    </div>`).join('');
+  updateProgress();
+}
+
+function toggle(id) {
+  checked[id] = !checked[id];
+  document.getElementById('alert-ac').style.display = (!checked[4]) ? 'flex' : 'none';
+  renderChecklist();
+}
+
+function updateProgress() {
+  const done = Object.values(checked).filter(Boolean).length;
+  const pct = Math.round(done / ITEMS.length * 100);
+  const fill = document.getElementById('prog-fill');
+  fill.style.width = pct + '%';
+  fill.className = 'prog-fill' + (pct > 0 && pct < 100 ? ' partial' : '');
+  document.getElementById('prog-text').textContent = done + ' / ' + ITEMS.length + ' selesai';
+  const coach = getCoachValue();
+  document.getElementById('submit-btn').disabled = !(done === ITEMS.length && coach);
+}
+
+function submitChecklist() {
+  const coach = getCoachValue();
+  if (!coach) return;
+  const time = nowTime();
+  const acOk = !!checked[4];
+  const done = Object.values(checked).filter(Boolean).length;
+
+  logs.unshift({coach, time, done, total:ITEMS.length, acOk, date:"Hari ini"});
+  saveLS('fitra_logs', logs);
+
+  saveCoachName(coach);
+
+  const firstName = coach.split(' ')[0];
+  statsData[firstName] = Math.min(100, (statsData[firstName] || 80) + 1);
+  saveLS('fitra_stats', statsData);
+
+  const tplKey = acOk ? 'ok' : 'warn';
+  if (togs[tplKey] || (!acOk && togs.ac2)) {
+    const phone = document.getElementById('owner-phone').value.replace(/\D/g,'').replace(/^0/,'');
+    const msg = encodeURIComponent(MSGS[tplKey](coach, time));
+    window.open('https://wa.me/62'+phone+'?text='+msg, '_blank');
+    notifLogs.unshift({type:tplKey, coach, time, msg: acOk ? 'Checklist lengkap — notif terkirim' : 'AC tidak dimatikan — notif dikirim ke owner'});
+    saveLS('fitra_notif_logs', notifLogs);
+  }
+
+  checked = {};
+  document.getElementById('coach-input').value = '';
+  document.getElementById('photo-preview').innerHTML = '';
+  document.getElementById('alert-ac').style.display = 'none';
+  renderChecklist();
+  showToast('Checklist berhasil disubmit! Notifikasi WA terkirim.');
+  setTimeout(() => sw('owner'), 800);
+}
+
+function renderLogs() {
+  const el = document.getElementById('log-list');
+  if (!logs.length) { el.innerHTML = '<div style="font-size:13px;color:var(--text3);padding:8px 0">Belum ada submission.</div>'; return; }
+  el.innerHTML = logs.map(l => {
+    const ini = l.coach.split(' ').map(w=>w[0]).join('').slice(0,2);
+    const badge = l.done===l.total && l.acOk
+      ? '<span class="badge badge-ok"><i class="ti ti-check"></i>Lengkap</span>'
+      : l.done < l.total
+      ? '<span class="badge badge-warn"><i class="ti ti-alert-triangle"></i>Tidak lengkap</span>'
+      : '<span class="badge badge-red"><i class="ti ti-snowflake"></i>AC terlewat</span>';
+    return `<div class="log-row">
+      <div class="avatar">${ini}</div>
+      <div class="log-info">
+        <div class="log-name">${l.coach}</div>
+        <div class="log-meta">${l.date} · ${l.time} · ${l.done}/${l.total} item</div>
+      </div>
+      ${badge}
+    </div>`;
+  }).join('');
+}
+
+function renderStats() {
+  document.getElementById('stats-bars').innerHTML = Object.entries(statsData).map(([n,v]) => `
+    <div class="bar-row">
+      <div class="bar-label">${n}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${v>=90?'var(--green)':v>=75?'var(--amber)':'var(--red)'}"></div></div>
+      <div class="bar-val" style="color:${v>=90?'var(--green)':v>=75?'var(--amber)':'var(--red)'}">${v}%</div>
+    </div>`).join('');
+}
+
+function updateDashStats() {
+  const today = logs.filter(l => l.date === "Hari ini");
+  document.getElementById('s-total').textContent = today.length;
+  document.getElementById('s-ok').textContent = today.filter(l => l.done===l.total && l.acOk).length;
+  document.getElementById('s-partial').textContent = today.filter(l => l.done < l.total).length;
+  document.getElementById('s-ac').textContent = today.filter(l => !l.acOk).length;
+}
+
+function renderBubble() {
+  const time = nowTime();
+  const lastCoach = logs.length ? logs[0].coach : 'Coach';
+  document.getElementById('wa-bubble').textContent = MSGS[currentTpl](lastCoach, time);
+  document.getElementById('wa-time').textContent = time;
+}
+
+function renderNotifLog() {
+  document.getElementById('notif-log').innerHTML = notifLogs.map(n => `
+    <div class="notif-row">
+      <div class="notif-icon" style="background:${n.type==='ok'?'var(--green-light)':'var(--amber-light)'}">
+        <i class="ti ti-brand-whatsapp" style="color:${n.type==='ok'?'var(--green)':'var(--amber)'}"></i>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500;color:var(--text)">${n.coach}</div>
+        <div style="font-size:11px;color:var(--text3)">${n.msg}</div>
+      </div>
+      <div style="font-size:11px;color:var(--text3)">${n.time}</div>
+    </div>`).join('');
+}
+
+function testSend() {
+  const phone = document.getElementById('owner-phone').value.replace(/\D/g,'').replace(/^0/,'');
+  const lastCoach = logs.length ? logs[0].coach : 'Coach';
+  const msg = encodeURIComponent(MSGS[currentTpl](lastCoach, nowTime()));
+  window.open('https://wa.me/62'+phone+'?text='+msg, '_blank');
+  showToast('WA dibuka di tab baru');
+}
+
+function handlePhoto(input) {
+  const preview = document.getElementById('photo-preview');
+  Array.from(input.files).forEach(f => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(f);
+    preview.appendChild(img);
+  });
+}
+
+
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+init();
+</script>
+</body>
+</html>
